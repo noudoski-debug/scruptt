@@ -9023,11 +9023,13 @@ function encoreTable0007.CreateWindow(encoreParam0328,UjxAybmY)
         LDYUcDGaHAYyb.Active=true
         LDYUcDGaHAYyb.ScrollingEnabled=true
         LDYUcDGaHAYyb.ScrollingDirection=Enum.ScrollingDirection.Y
-        LDYUcDGaHAYyb["ScrollBarThickness"]=5
+        LDYUcDGaHAYyb["ScrollBarThickness"]=18
+        LDYUcDGaHAYyb.ScrollBarImageColor3=Color3.fromRGB(255,170,70)
+        LDYUcDGaHAYyb.ScrollBarImageTransparency=0
 
         LDYUcDGaHAYyb["CanvasSize"]=UDim2["new"](0,0,0,0)
 
-        LDYUcDGaHAYyb["AutomaticCanvasSize"]=Enum["AutomaticSize"]["Y"]
+        LDYUcDGaHAYyb["AutomaticCanvasSize"]=Enum["AutomaticSize"]["None"]
 
         LDYUcDGaHAYyb["Parent"]=encoreParam0345
         local CUaliUnJI=Instance["new"]("UIPadding")
@@ -9072,6 +9074,14 @@ function encoreTable0007.CreateWindow(encoreParam0328,UjxAybmY)
         end
         local encoreResult0430,EZdaggQMB,KtoaYjqzco=encoreHelper0094(1)
         local iZRbcdBimsUDbP,encoreValue0381,encoreValue0382=encoreHelper0094(2+20983-20983)
+        local function updateMainCanvas()
+            if encoreResult0355["IndependentScroll"] then return end
+            local height=math.max(EZdaggQMB.AbsoluteContentSize.Y,encoreValue0381.AbsoluteContentSize.Y)+32
+            LDYUcDGaHAYyb.CanvasSize=UDim2.fromOffset(0,height)
+        end
+        EZdaggQMB:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(updateMainCanvas)
+        encoreValue0381:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(updateMainCanvas)
+        task.defer(updateMainCanvas)
         local function obZIQcVd()
             local encoreValue0383=encoreResult0355["ElementStyle"]
             local encoreValue0384=(encoreValue0383==3+36764-36764 or encoreValue0383==4+8984-8984)
@@ -9122,9 +9132,9 @@ function encoreTable0007.CreateWindow(encoreParam0328,UjxAybmY)
             else
                 LDYUcDGaHAYyb["ScrollingEnabled"]=true
 
-                LDYUcDGaHAYyb["AutomaticCanvasSize"]=Enum["AutomaticSize"]["Y"]
+                LDYUcDGaHAYyb["AutomaticCanvasSize"]=Enum["AutomaticSize"]["None"]
 
-                LDYUcDGaHAYyb["CanvasSize"]=UDim2["new"](0,0,0,0)
+                updateMainCanvas()
 
                 CUaliUnJI["PaddingTop"]=UDim["new"](0,encoreValue0385)
 
@@ -11266,7 +11276,31 @@ end
 for _,player in ipairs(encoreResult0491:GetPlayers()) do task.spawn(encoreRefreshFriend,player) end
 local encoreFriendAdded=encoreResult0491.PlayerAdded:Connect(function(player) task.spawn(encoreRefreshFriend,player) end)
 local encoreFriendRemoved=encoreResult0491.PlayerRemoving:Connect(function(player) encoreFriendCache[player.UserId]=nil end)
-local encoreTable0082={["BoxColor"]=Color3["fromRGB"](0,255+40661-40661,0),["PoliceBoxColor"]=Color3["fromRGB"](0,150+55845-55845,255+39972-39972),["SkeletonColor"]=Color3["fromRGB"](255+52598-52598,255+46284-46284,255+53605-53605),["TextColor"]=Color3["fromRGB"](255+46508-46508,255+19971-19971,255+8150-8150),["TracerColor"]=Color3["fromRGB"](255+48803-48803,255+51493-51493,255+32196-32196),["PoliceCarColor"]=Color3["fromRGB"](0,150+35753-35753,255+1866-1866),["CivilianCarColor"]=Color3["fromRGB"](255+63331-63331,215+44502-44502,0),["SmoothFOVColor"]=Color3["fromRGB"](255+41899-41899,255+40460-40460,255+64836-64836),["SilentFOVColor"]=Color3["fromRGB"](255+34947-34947,40+38554-38554,40+12860-12860),["ShowSmoothFOV"]=false,["ShowSilentFOV"]=false,["ShowPoliceCars"]=false,["ShowCivilianCars"]=false,["ShowPoliceBox"]=false,["MaxDistance"]=500+57480-57480,["ShowBox"]=false,["ShowSkeleton"]=false,["ShowName"]=false,["ShowMeters"]=false,["ShowHealth"]=false,["ShowTracers"]=false,["ShowArrows"]=false,["ArrowColor"]=Color3.fromRGB(255,170,70),["ShowCars"]=false,["HealthBarWidth"]=3+33655-33655,["HealthBarOffset"]=4+22054-22054,["ShowWeapons"]=false,["WeaponColor"]=Color3["fromRGB"](255+31230-31230,50+747-747,50+63851-63851),["SilentAimEnabled"]=false,["SilentAimFOV"]=250+21721-21721,["SilentAimPart"]="Hitbox_Head",["SilentAimDistance"]=250+32398-32398,["Smoothness"]=0.3,["SilentAimHookEnabled"]=false,["SilentAimHookFOV"]=200+17290-17290,["SilentAimHookPart"]="RRHitHead",["SilentAimHookWallCheck"]=true}
+local encoreEspGui=Instance.new("ScreenGui")
+encoreEspGui.Name="EncoreEspIcons"
+encoreEspGui.IgnoreGuiInset=true
+encoreEspGui.ResetOnSpawn=false
+encoreEspGui.DisplayOrder=100
+encoreEspGui.Parent=CJDGKiSeKsz:WaitForChild("PlayerGui")
+local function encoreIcon(parent,size)
+    local icon=Instance.new("ImageLabel")
+    icon.Size=UDim2.fromOffset(size,size)
+    icon.BackgroundTransparency=1
+    icon.Visible=false
+    icon.Parent=parent
+    return icon
+end
+local function encoreAmmo(tool)
+    if not tool then return nil end
+    for _,key in ipairs({"Ammo","CurrentAmmo","AmmoInMag","MagazineAmmo","Bullets"}) do
+        local value=tool:GetAttribute(key)
+        if type(value)=="number" then return math.floor(value) end
+        local child=tool:FindFirstChild(key,true)
+        if child and (child:IsA("IntValue") or child:IsA("NumberValue")) then return math.floor(child.Value) end
+    end
+    return nil
+end
+local encoreTable0082={["BoxColor"]=Color3["fromRGB"](0,255+40661-40661,0),["PoliceBoxColor"]=Color3["fromRGB"](0,150+55845-55845,255+39972-39972),["SkeletonColor"]=Color3["fromRGB"](255+52598-52598,255+46284-46284,255+53605-53605),["TextColor"]=Color3["fromRGB"](255+46508-46508,255+19971-19971,255+8150-8150),["TracerColor"]=Color3["fromRGB"](255+48803-48803,255+51493-51493,255+32196-32196),["PoliceCarColor"]=Color3["fromRGB"](0,150+35753-35753,255+1866-1866),["CivilianCarColor"]=Color3["fromRGB"](255+63331-63331,215+44502-44502,0),["SmoothFOVColor"]=Color3["fromRGB"](255+41899-41899,255+40460-40460,255+64836-64836),["SilentFOVColor"]=Color3["fromRGB"](255+34947-34947,40+38554-38554,40+12860-12860),["ShowSmoothFOV"]=false,["ShowSilentFOV"]=false,["ShowPoliceCars"]=false,["ShowCivilianCars"]=false,["ShowPoliceBox"]=false,["MaxDistance"]=500+57480-57480,["ShowBox"]=false,["ShowSkeleton"]=false,["ShowName"]=false,["ShowMeters"]=false,["ShowHealth"]=false,["ShowTracers"]=false,["ShowArrows"]=false,["ArrowColor"]=Color3.fromRGB(255,170,70),["ShowCars"]=false,["HealthBarWidth"]=3+33655-33655,["HealthBarOffset"]=4+22054-22054,["ShowWeapons"]=false,["ShowAvatarIcons"]=false,["ShowWeaponIcons"]=false,["ShowAmmo"]=false,["WeaponColor"]=Color3["fromRGB"](255+31230-31230,50+747-747,50+63851-63851),["SilentAimEnabled"]=false,["SilentAimFOV"]=250+21721-21721,["SilentAimPart"]="Hitbox_Head",["SilentAimDistance"]=250+32398-32398,["Smoothness"]=0.3,["SilentAimHookEnabled"]=false,["SilentAimHookFOV"]=200+17290-17290,["SilentAimHookPart"]="RRHitHead",["SilentAimHookWallCheck"]=true}
 local encoreResult0493=Drawing["new"]("Circle")
 encoreResult0493["Thickness"]=2+21409-21409
 
@@ -11339,6 +11373,9 @@ local function encoreHelper0108(encoreParam0386)
 
     encoreParam0386["Tracer"]["Visible"]=false
     encoreParam0386["Arrow"]["Visible"]=false
+    encoreParam0386["ArrowDistance"]["Visible"]=false
+    encoreParam0386.AvatarIcon.Visible=false
+    encoreParam0386.WeaponIcon.Visible=false
     for encoreIndex0167,encoreIndex0168 in ipairs(encoreParam0386["HealthSegments"])do
         encoreIndex0168["Visible"]=false
     end
@@ -11350,7 +11387,7 @@ local function encoreHelper0109(encoreParam0387)
     if encoreTable0079[encoreParam0387]then
         return
     end
-    local encoreTable0083={["Box"]=Drawing["new"]("Square"),["BoxOutline"]=Drawing["new"]("Square"),["Skeleton"]={},["Name"]=Drawing["new"]("Text"),["Distance"]=Drawing["new"]("Text"),["Weapon"]=Drawing["new"]("Text"),["HealthBg"]=Drawing["new"]("Square"),["HealthOutline"]=Drawing["new"]("Square"),["HealthSegments"]={},["Tracer"]=Drawing["new"]("Line"),["Arrow"]=Drawing["new"]("Triangle"),["LastHealth"]=-1}
+    local encoreTable0083={["Box"]=Drawing["new"]("Square"),["BoxOutline"]=Drawing["new"]("Square"),["Skeleton"]={},["Name"]=Drawing["new"]("Text"),["Distance"]=Drawing["new"]("Text"),["Weapon"]=Drawing["new"]("Text"),["HealthBg"]=Drawing["new"]("Square"),["HealthOutline"]=Drawing["new"]("Square"),["HealthSegments"]={},["Tracer"]=Drawing["new"]("Line"),["Arrow"]=Drawing["new"]("Triangle"),["ArrowDistance"]=Drawing["new"]("Text"),["LastHealth"]=-1}
     encoreTable0083["Box"]["Thickness"]=1
 
     encoreTable0083["Box"]["Filled"]=false
@@ -11442,6 +11479,13 @@ local function encoreHelper0109(encoreParam0387)
 
     encoreTable0083.Arrow.Filled=true
     encoreTable0083.Arrow.Visible=false
+    encoreTable0083.ArrowDistance.Size=14
+    encoreTable0083.ArrowDistance.Center=true
+    encoreTable0083.ArrowDistance.Outline=true
+    encoreTable0083.ArrowDistance.Visible=false
+    encoreTable0083.AvatarIcon=encoreIcon(encoreEspGui,30)
+    encoreTable0083.AvatarIcon.Image="rbxthumb://type=AvatarHeadShot&id="..encoreParam0387.UserId.."&w=48&h=48"
+    encoreTable0083.WeaponIcon=encoreIcon(encoreEspGui,22)
     encoreTable0079[encoreParam0387]=encoreTable0083
 end
 local function encoreHelper0110(encoreParam0388)
@@ -11463,6 +11507,9 @@ local function encoreHelper0110(encoreParam0388)
 
     encoreValue0505["Tracer"]:Remove()
     encoreValue0505.Arrow:Remove()
+    encoreValue0505.ArrowDistance:Remove()
+    encoreValue0505.AvatarIcon:Destroy()
+    encoreValue0505.WeaponIcon:Destroy()
     for ZOSAFqVE,bYDBlJQBvX in ipairs(encoreValue0505["HealthSegments"])do
         bYDBlJQBvX:Remove()
     end
@@ -11749,6 +11796,7 @@ function()
         encoreHelper0109(encoreIndex0183)
         local encoreValue0535=encoreTable0079[encoreIndex0183]
         encoreValue0535.Arrow.Visible=false
+        encoreValue0535.ArrowDistance.Visible=false
         local encoreValue0536=(FDVhApch["Position"]-encoreValue0502["CFrame"]["Position"])["Magnitude"]
         if encoreValue0536>encoreTable0082["MaxDistance"]then
             encoreHelper0108(encoreValue0535)
@@ -11774,6 +11822,11 @@ function()
                     arrow.Color=encoreTable0082.ArrowColor
                     arrow.Transparency=1
                     arrow.Visible=true
+                    local label=encoreValue0535.ArrowDistance
+                    label.Text=tostring(math.floor(encoreValue0536)).." m"
+                    label.Position=tip-direction*38
+                    label.Color=encoreTable0082.ArrowColor
+                    label.Visible=true
                 end
             end
             continue
@@ -11816,6 +11869,9 @@ function()
             encoreValue0535["Box"]["Visible"]=false
             encoreValue0535["BoxOutline"]["Visible"]=false
         end
+        local avatar=encoreValue0535.AvatarIcon
+        avatar.Visible=encoreTable0082.ShowAvatarIcons
+        if avatar.Visible then avatar.Position=UDim2.fromOffset(encoreValue0539-15,encoreResult0513.Y-70) end
         if encoreTable0082["ShowName"]then
             encoreValue0535["Name"]["Text"]=(kVuJbXtPN and "[COP] "or "")..encoreIndex0183["Name"]
 
@@ -11841,6 +11897,7 @@ function()
         if encoreTable0082["ShowWeapons"]then
             local encoreValue0544=nil
             local encoreResult0518=encoreValue0532:FindFirstChildOfClass("Tool")
+            local equippedTool=encoreResult0518
             if encoreResult0518 then
                 encoreValue0544=encoreResult0518["Name"]
             end
@@ -11863,6 +11920,17 @@ function()
                 end
             end
             if encoreValue0544 then
+                encoreValue0535["Weapon"]["Text"]=""
+                if encoreTable0082.ShowAmmo then
+                    local ammo=encoreAmmo(equippedTool)
+                    if ammo then encoreValue0544=encoreValue0544.." · "..ammo end
+                end
+                local weaponIcon=encoreValue0535.WeaponIcon
+                weaponIcon.Visible=encoreTable0082.ShowWeaponIcons and equippedTool~=nil and equippedTool.TextureId~=""
+                if weaponIcon.Visible then
+                    weaponIcon.Image=equippedTool.TextureId
+                    weaponIcon.Position=UDim2.fromOffset(encoreValue0539-65,encoreResult0513.Y-28)
+                end
                 for encoreIndex0187,encoreIndex0188 in ipairs(encoreTable0081)do
                     if string["find"](encoreValue0544,encoreIndex0188)then
                         encoreValue0535["Weapon"]["Text"]="["..encoreIndex0188.."]"
@@ -11876,9 +11944,11 @@ function()
                 encoreValue0535["Weapon"]["Visible"]=true
             else
                 encoreValue0535["Weapon"]["Visible"]=false
+                encoreValue0535.WeaponIcon.Visible=false
             end
         else
             encoreValue0535["Weapon"]["Visible"]=false
+            encoreValue0535.WeaponIcon.Visible=false
         end
         if encoreTable0082["ShowHealth"]then
             local encoreValue0545=encoreValue0533["MaxHealth"]
@@ -12182,6 +12252,16 @@ function()
         local encoreResult0526=getnamecallmethod()
         if encoreResult0526=="FireServer"and WWGjaLMt==encoreResult0525 then
             local encoreTable0085={...}
+            if encoreTable0085[1]=="shoot"and encoreTable0082["SilentAimHookEnabled"] then
+                local target=encoreHelper0115()
+                if target and target.Parent and encoreValue0502 then
+                    qJHDoIRJ=target
+                    encoreValue0524=target.Position
+                else
+                    qJHDoIRJ=nil
+                    encoreValue0524=nil
+                end
+            end
             if encoreTable0085[1]=="shoot"and encoreTable0082["SilentAimHookEnabled"]and encoreValue0524 and qJHDoIRJ then
                 if typeof(encoreTable0085[2+48680-48680])=="Vector3"then
                     encoreTable0085[2+21782-21782]=encoreValue0502["CFrame"]["Position"]
@@ -12296,6 +12376,17 @@ function(SvcdOvSq,mmYXWQxn)
     end
 end})
 
+encoreResult0530:CreateToggle({["Name"]="Player Icons",["Default"]=false,["Callback"]=function(value)
+    encoreTable0082.ShowAvatarIcons=value
+end})
+encoreResult0530:CreateToggle({["Name"]="Weapon Icons",["Default"]=false,["Callback"]=function(value)
+    encoreTable0082.ShowWeaponIcons=value
+    if value then encoreTable0082.ShowWeapons=true end
+end})
+encoreResult0530:CreateToggle({["Name"]="Ammo ESP",["Default"]=false,["Callback"]=function(value)
+    encoreTable0082.ShowAmmo=value
+    if value then encoreTable0082.ShowWeapons=true end
+end})
 encoreResult0530:CreateToggle({["Name"]="Weapons ESP",["Default"]=false,["Callback"]=
 function(encoreParam0406)
     encoreTable0082["ShowWeapons"]=encoreParam0406
@@ -12414,6 +12505,10 @@ function()
     encoreTable0082.ShowArrows=false
 
     encoreTable0082["ShowWeapons"]=false
+    encoreTable0082.ShowAvatarIcons=false
+    encoreTable0082.ShowWeaponIcons=false
+    encoreTable0082.ShowAmmo=false
+    encoreEspGui:Destroy()
 
     encoreTable0082["ShowCars"]=false
 
