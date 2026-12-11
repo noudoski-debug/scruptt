@@ -9032,6 +9032,56 @@ function encoreTable0007.CreateWindow(encoreParam0328,UjxAybmY)
         LDYUcDGaHAYyb["AutomaticCanvasSize"]=Enum["AutomaticSize"]["None"]
 
         LDYUcDGaHAYyb["Parent"]=encoreParam0345
+        -- A dedicated scrollbar remains large enough to drag on touch screens.
+        local scrollTrack=Instance.new("Frame")
+        scrollTrack.Name="ScrollTrack"
+        scrollTrack.AnchorPoint=Vector2.new(1,0)
+        scrollTrack.Position=UDim2.new(1,-2,0,8)
+        scrollTrack.Size=UDim2.new(0,22,1,-16)
+        scrollTrack.BackgroundColor3=Color3.fromRGB(42,48,50)
+        scrollTrack.BorderSizePixel=0
+        scrollTrack.ZIndex=20
+        scrollTrack.Parent=encoreParam0345
+        Instance.new("UICorner",scrollTrack).CornerRadius=UDim.new(0,11)
+        local scrollThumb=Instance.new("TextButton")
+        scrollThumb.Name="ScrollThumb"
+        scrollThumb.Size=UDim2.new(1,-4,0,64)
+        scrollThumb.Position=UDim2.fromOffset(2,2)
+        scrollThumb.BackgroundColor3=Color3.fromRGB(255,170,70)
+        scrollThumb.BorderSizePixel=0
+        scrollThumb.Text="≡"
+        scrollThumb.TextColor3=Color3.fromRGB(21,24,28)
+        scrollThumb.TextSize=22
+        scrollThumb.AutoButtonColor=false
+        scrollThumb.ZIndex=21
+        scrollThumb.Parent=scrollTrack
+        Instance.new("UICorner",scrollThumb).CornerRadius=UDim.new(0,9)
+        local dragging=false
+        local function syncThumb()
+            local travel=math.max(0,scrollTrack.AbsoluteSize.Y-scrollThumb.AbsoluteSize.Y-4)
+            local maxScroll=math.max(0,LDYUcDGaHAYyb.AbsoluteCanvasSize.Y-LDYUcDGaHAYyb.AbsoluteSize.Y)
+            scrollThumb.Position=UDim2.fromOffset(2,2+(maxScroll>0 and travel*LDYUcDGaHAYyb.CanvasPosition.Y/maxScroll or 0))
+        end
+        local function scrollTo(y)
+            local travel=math.max(1,scrollTrack.AbsoluteSize.Y-scrollThumb.AbsoluteSize.Y-4)
+            local maxScroll=math.max(0,LDYUcDGaHAYyb.AbsoluteCanvasSize.Y-LDYUcDGaHAYyb.AbsoluteSize.Y)
+            LDYUcDGaHAYyb.CanvasPosition=Vector2.new(0,math.clamp((y-scrollTrack.AbsolutePosition.Y-32)/travel,0,1)*maxScroll)
+        end
+        scrollThumb.InputBegan:Connect(function(input)
+            if input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch then dragging=true end
+        end)
+        scrollTrack.InputBegan:Connect(function(input)
+            if input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch then scrollTo(input.Position.Y) end
+        end)
+        encoreInputService.InputChanged:Connect(function(input)
+            if dragging and (input.UserInputType==Enum.UserInputType.MouseMovement or input.UserInputType==Enum.UserInputType.Touch) then scrollTo(input.Position.Y) end
+        end)
+        encoreInputService.InputEnded:Connect(function(input)
+            if input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch then dragging=false end
+        end)
+        LDYUcDGaHAYyb:GetPropertyChangedSignal("CanvasPosition"):Connect(syncThumb)
+        LDYUcDGaHAYyb:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(syncThumb)
+        LDYUcDGaHAYyb:GetPropertyChangedSignal("AbsoluteSize"):Connect(syncThumb)
         local CUaliUnJI=Instance["new"]("UIPadding")
         CUaliUnJI["Parent"]=LDYUcDGaHAYyb
         local encoreResult0426=Instance["new"]("UIListLayout")
@@ -12252,16 +12302,6 @@ function()
         local encoreResult0526=getnamecallmethod()
         if encoreResult0526=="FireServer"and WWGjaLMt==encoreResult0525 then
             local encoreTable0085={...}
-            if encoreTable0085[1]=="shoot"and encoreTable0082["SilentAimHookEnabled"] then
-                local target=encoreHelper0115()
-                if target and target.Parent and encoreValue0502 then
-                    qJHDoIRJ=target
-                    encoreValue0524=target.Position
-                else
-                    qJHDoIRJ=nil
-                    encoreValue0524=nil
-                end
-            end
             if encoreTable0085[1]=="shoot"and encoreTable0082["SilentAimHookEnabled"]and encoreValue0524 and qJHDoIRJ then
                 if typeof(encoreTable0085[2+48680-48680])=="Vector3"then
                     encoreTable0085[2+21782-21782]=encoreValue0502["CFrame"]["Position"]
