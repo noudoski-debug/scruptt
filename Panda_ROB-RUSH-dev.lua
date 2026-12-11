@@ -11568,37 +11568,32 @@ function()
         end 
     end 
 end)
-local function pandaHelper0113(TbUrwUuiRKa,pandaParam0392)
-    local pandaResult0500=RaycastParams["new"]()
-    pandaResult0500["FilterType"]=Enum["RaycastFilterType"]["Exclude"]
-
-    pandaResult0500["FilterDescendantsInstances"]={CJDGKiSeKsz["Character"],pandaValue0502}
-
-    pandaResult0500["IgnoreWater"]=true 
-    local sxKKjQAdv=pandaValue0502["CFrame"]["Position"]
-    local pandaValue0510=(pandaParam0392["Position"]-sxKKjQAdv)
-    local pandaValue0511=sxKKjQAdv 
-    local pandaValue0512=5+46892-46892 
-    for pandaIndex0178=1,pandaValue0512 do 
-        local pandaResult0501=workspace:Raycast(pandaValue0511,pandaValue0510,pandaResult0500)
-        if not pandaResult0501 then 
-            return true 
-        end 
-        if pandaResult0501["Instance"]:IsDescendantOf(TbUrwUuiRKa)then 
-            return true 
-        end 
-        local pandaValue0513=pandaResult0501["Instance"]
-        local pandaResult0502=pandaValue0513["Name"]:lower()
-        local pandaValue0514=string["find"](pandaResult0502,"glass")or pandaValue0513["Material"]==Enum["Material"]["Glass"]or pandaValue0513["Transparency"]>0.1 
-        local pandaValue0515=pandaValue0513:FindFirstAncestorOfClass("Model")and(pandaValue0513:FindFirstAncestorOfClass("Model"):FindFirstChildWhichIsA("VehicleSeat")or string["find"](pandaValue0513:FindFirstAncestorOfClass("Model")["Name"]:lower(),"car")or string["find"](pandaValue0513:FindFirstAncestorOfClass("Model")["Name"]:lower(),"spark"))
-        if pandaValue0514 or pandaValue0515 then 
-            pandaValue0511=pandaResult0501["Position"]+pandaValue0510["Unit"]*0.1 
-        else 
-            return false 
-        end 
-    end 
-    return false 
-end 
+local function pandaHelper0113(target_model,target_part)
+    local camera=workspace.CurrentCamera
+    if not camera or not target_part or not target_part.Parent then return false end
+    local origin=camera.CFrame.Position
+    local destination=target_part.Position
+    local ignored={camera}
+    if CJDGKiSeKsz.Character then table.insert(ignored,CJDGKiSeKsz.Character) end
+    local params=RaycastParams.new()
+    params.FilterType=Enum.RaycastFilterType.Exclude
+    params.IgnoreWater=true
+    for _=1,8 do
+        local direction=destination-origin
+        if direction.Magnitude<0.05 then return true end
+        params.FilterDescendantsInstances=ignored
+        local hit=workspace:Raycast(origin,direction,params)
+        if not hit then return true end
+        if hit.Instance:IsDescendantOf(target_model) then return true end
+        local part=hit.Instance
+        local model=part:FindFirstAncestorOfClass("Model")
+        local passable=part.Transparency>0.1 or part.Material==Enum.Material.Glass or part.Name:lower():find("glass",1,true)
+        if model and (model:FindFirstChildWhichIsA("VehicleSeat",true) or model.Name:lower():find("car",1,true)) then passable=true end
+        if not passable then return false end
+        table.insert(ignored,part)
+    end
+    return false
+end
 local function pandaHelper0114(pandaParam0393)
     if not pandaParam0393 or not pandaParam0393["Parent"]then 
         return false 
@@ -12259,7 +12254,7 @@ function()
                     local ok, selected=pcall(pandaHelper0115)
                     if ok then target=selected end
                 end
-                if target and target.Parent and target:IsA("BasePart") and not is_protected_target(pandaResult0491:GetPlayerFromCharacter(target.Parent)) then
+                if target and target.Parent and target:IsA("BasePart") and not is_protected_target(pandaResult0491:GetPlayerFromCharacter(target.Parent)) and target.Parent:FindFirstChildOfClass("Humanoid") and target.Parent:FindFirstChildOfClass("Humanoid").Health>0 then
                     qJHDoIRJ=target
                     pandaValue0524=target.Position
                 else
