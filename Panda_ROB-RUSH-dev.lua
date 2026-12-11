@@ -11246,7 +11246,7 @@ local rVFaGjLj=game:GetService("ReplicatedStorage")
 local CJDGKiSeKsz=pandaResult0491["LocalPlayer"]
 local friend_cache={}
 local function is_friend(player)
-    if player==CJDGKiSeKsz then return true end
+    if not player or player==CJDGKiSeKsz then return true end
     local cached=friend_cache[player.UserId]
     if cached~=nil then return cached end
     local ok, result=pcall(function() return CJDGKiSeKsz:IsFriendsWith(player.UserId) end)
@@ -11647,7 +11647,19 @@ local function xFrkvUbdskNS()
     end 
     return pandaValue0519 
 end 
-local qJHDoIRJ,pandaValue0524=nil,nil 
+local qJHDoIRJ,pandaValue0524=nil,nil
+local target_ring=Drawing.new("Circle")
+target_ring.Filled=false
+target_ring.Thickness=3
+target_ring.NumSides=48
+target_ring.Radius=24
+target_ring.Transparency=1
+target_ring.Visible=false
+local target_name=Drawing.new("Text")
+target_name.Center=true
+target_name.Outline=true
+target_name.Size=16
+target_name.Visible=false 
 local function pandaHelper0115()
     local pandaValue0525,pandaValue0526=nil,pandaTable0082["SilentAimHookFOV"]
     local pandaValue0527,pandaValue0528=pandaValue0502["ViewportSize"]["X"]/(2+63754-63754),pandaValue0502["ViewportSize"]["Y"]/(2+24865-24865)
@@ -11664,7 +11676,7 @@ local function pandaHelper0115()
             continue 
         end 
         local pandaValue0529=OXqYgBNVb:FindFirstChild(pandaTable0082["SilentAimHookPart"])or OXqYgBNVb:FindFirstChild("RRHitHead")
-        if not pandaValue0529 then 
+        if not pandaValue0529 or (pandaValue0529.Position-pandaValue0502.CFrame.Position).Magnitude>pandaTable0082["SilentAimDistance"] then 
             continue 
         end 
         local pandaResult0510,pandaValue0530=pandaValue0502:WorldToViewportPoint(pandaValue0529["Position"])
@@ -12174,7 +12186,22 @@ function()
         pandaValue0524=qJHDoIRJ and qJHDoIRJ["Position"]or nil 
     else 
         qJHDoIRJ,pandaValue0524=nil,nil 
-    end 
+    end
+    target_ring.Visible=false
+    target_name.Visible=false
+    if qJHDoIRJ and qJHDoIRJ.Parent then
+        local screen, visible=pandaValue0502:WorldToViewportPoint(qJHDoIRJ.Position)
+        if visible then
+            local position=Vector2.new(screen.X,screen.Y)
+            target_ring.Position=position
+            target_ring.Color=pandaTable0082["SilentFOVColor"]
+            target_ring.Visible=true
+            target_name.Position=position+Vector2.new(0,32)
+            target_name.Text=qJHDoIRJ.Parent.Name
+            target_name.Color=pandaTable0082["SilentFOVColor"]
+            target_name.Visible=true
+        end
+    end
 end)
 task["spawn"](
 function()
@@ -12207,6 +12234,22 @@ function()
                             end
                         end)
                     end
+                end
+            end
+            if pandaTable0085[1]=="shoot" and pandaTable0082["SilentAimHookEnabled"] and not pandaTable0082["Unloaded"] then
+                local camera=workspace.CurrentCamera
+                local target=nil
+                if camera then
+                    pandaValue0502=camera
+                    local ok, selected=pcall(pandaHelper0115)
+                    if ok then target=selected end
+                end
+                if target and target.Parent and target:IsA("BasePart") and not is_friend(pandaResult0491:GetPlayerFromCharacter(target.Parent)) then
+                    qJHDoIRJ=target
+                    pandaValue0524=target.Position
+                else
+                    qJHDoIRJ=nil
+                    pandaValue0524=nil
                 end
             end
             if pandaTable0085[1]=="shoot"and pandaTable0082["SilentAimHookEnabled"]and pandaValue0524 and qJHDoIRJ then 
@@ -12545,7 +12588,9 @@ function()
 
         pandaResult0495:Remove()
 
-        pandaResult0496:Remove() 
+        pandaResult0496:Remove()
+        target_ring:Remove()
+        target_name:Remove()
     end)
     for WCITsJiLM in pairs(pandaTable0079)do 
         pandaHelper0110(WCITsJiLM)
