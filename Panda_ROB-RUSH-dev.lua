@@ -11244,12 +11244,30 @@ local pandaResult0491=game:GetService("Players")
 local pandaResult0492=game:GetService("RunService")
 local rVFaGjLj=game:GetService("ReplicatedStorage")
 local CJDGKiSeKsz=pandaResult0491["LocalPlayer"]
+local friend_cache={}
+local function is_friend(player)
+    if player==CJDGKiSeKsz then return true end
+    local cached=friend_cache[player.UserId]
+    if cached~=nil then return cached end
+    local ok, result=pcall(function() return CJDGKiSeKsz:IsFriendsWith(player.UserId) end)
+    if ok then friend_cache[player.UserId]=result; return result end
+    return true -- hide unknown players until friendship status can be checked
+end
+local arrow_drawings={}
+local function hide_arrow(player)
+    local item=arrow_drawings[player]
+    if item then item.triangle.Visible=false; item.label.Visible=false end
+end
+local function clear_arrow(player)
+    local item=arrow_drawings[player]
+    if item then item.triangle:Remove(); item.label:Remove(); arrow_drawings[player]=nil end
+end
 local pandaTable0079={}
 local pandaTable0080={}
 local pandaValue0503=nil 
 local pandaValue0504=nil 
 local pandaTable0081={"ApScalar","Cb45","Dp9","Drm14","Harris500","Jp7","Kl545","Lbr44","Lmg","Mc10","Ordr12","Pdw90","Rc556","SrReaper","StarH","Tag12k","Vulture50"}
-local pandaTable0082={["BoxColor"]=Color3["fromRGB"](0,255+40661-40661,0),["PoliceBoxColor"]=Color3["fromRGB"](0,150+55845-55845,255+39972-39972),["SkeletonColor"]=Color3["fromRGB"](255+52598-52598,255+46284-46284,255+53605-53605),["TextColor"]=Color3["fromRGB"](255+46508-46508,255+19971-19971,255+8150-8150),["TracerColor"]=Color3["fromRGB"](255+48803-48803,255+51493-51493,255+32196-32196),["PoliceCarColor"]=Color3["fromRGB"](0,150+35753-35753,255+1866-1866),["CivilianCarColor"]=Color3["fromRGB"](255+63331-63331,215+44502-44502,0),["SmoothFOVColor"]=Color3["fromRGB"](255+41899-41899,255+40460-40460,255+64836-64836),["SilentFOVColor"]=Color3["fromRGB"](255+34947-34947,40+38554-38554,40+12860-12860),["ShowSmoothFOV"]=false,["ShowSilentFOV"]=false,["ShowPoliceCars"]=false,["ShowCivilianCars"]=false,["ShowPoliceBox"]=false,["MaxDistance"]=500+57480-57480,["ShowBox"]=false,["ShowSkeleton"]=false,["ShowName"]=false,["ShowMeters"]=false,["ShowHealth"]=false,["ShowTracers"]=false,["ShowCars"]=false,["HealthBarWidth"]=3+33655-33655,["HealthBarOffset"]=4+22054-22054,["ShowWeapons"]=false,["WeaponColor"]=Color3["fromRGB"](255+31230-31230,50+747-747,50+63851-63851),["SilentAimEnabled"]=false,["SilentAimFOV"]=250+21721-21721,["SilentAimPart"]="Hitbox_Head",["SilentAimDistance"]=250+32398-32398,["Smoothness"]=0.3,["SilentAimHookEnabled"]=false,["SilentAimHookFOV"]=200+17290-17290,["SilentAimHookPart"]="RRHitHead",["SilentAimHookWallCheck"]=true}
+local pandaTable0082={["ShowArrows"]=false,["ArrowColor"]=Color3.fromRGB(0,224,190),["BoxColor"]=Color3["fromRGB"](0,255+40661-40661,0),["PoliceBoxColor"]=Color3["fromRGB"](0,150+55845-55845,255+39972-39972),["SkeletonColor"]=Color3["fromRGB"](255+52598-52598,255+46284-46284,255+53605-53605),["TextColor"]=Color3["fromRGB"](255+46508-46508,255+19971-19971,255+8150-8150),["TracerColor"]=Color3["fromRGB"](255+48803-48803,255+51493-51493,255+32196-32196),["PoliceCarColor"]=Color3["fromRGB"](0,150+35753-35753,255+1866-1866),["CivilianCarColor"]=Color3["fromRGB"](255+63331-63331,215+44502-44502,0),["SmoothFOVColor"]=Color3["fromRGB"](255+41899-41899,255+40460-40460,255+64836-64836),["SilentFOVColor"]=Color3["fromRGB"](255+34947-34947,40+38554-38554,40+12860-12860),["ShowSmoothFOV"]=false,["ShowSilentFOV"]=false,["ShowPoliceCars"]=false,["ShowCivilianCars"]=false,["ShowPoliceBox"]=false,["MaxDistance"]=500+57480-57480,["ShowBox"]=false,["ShowSkeleton"]=false,["ShowName"]=false,["ShowMeters"]=false,["ShowHealth"]=false,["ShowTracers"]=false,["ShowCars"]=false,["HealthBarWidth"]=3+33655-33655,["HealthBarOffset"]=4+22054-22054,["ShowWeapons"]=false,["WeaponColor"]=Color3["fromRGB"](255+31230-31230,50+747-747,50+63851-63851),["SilentAimEnabled"]=false,["SilentAimFOV"]=250+21721-21721,["SilentAimPart"]="Hitbox_Head",["SilentAimDistance"]=250+32398-32398,["Smoothness"]=0.3,["SilentAimHookEnabled"]=false,["SilentAimHookFOV"]=200+17290-17290,["SilentAimHookPart"]="RRHitHead",["SilentAimHookWallCheck"]=true}
 local pandaResult0493=Drawing["new"]("Circle")
 pandaResult0493["Thickness"]=2+21409-21409
 
@@ -11597,7 +11615,7 @@ local function xFrkvUbdskNS()
     local nmvSfBTEoYz=pandaTable0082["SilentAimFOV"]
     local pandaResult0506=Vector2["new"](pandaValue0502["ViewportSize"]["X"]/(2+9927-9927),pandaValue0502["ViewportSize"]["Y"]/(2+20569-20569))
     for pandaIndex0179,BYLkOoieFU in ipairs(pandaResult0491:GetPlayers())do 
-        if BYLkOoieFU==CJDGKiSeKsz then 
+        if is_friend(BYLkOoieFU) then 
             continue 
         end 
         local wZOIgvdlpzO=BYLkOoieFU["Character"]
@@ -11634,7 +11652,7 @@ local function pandaHelper0115()
     local pandaValue0525,pandaValue0526=nil,pandaTable0082["SilentAimHookFOV"]
     local pandaValue0527,pandaValue0528=pandaValue0502["ViewportSize"]["X"]/(2+63754-63754),pandaValue0502["ViewportSize"]["Y"]/(2+24865-24865)
     for pandaIndex0180,pandaIndex0181 in ipairs(pandaResult0491:GetPlayers())do 
-        if pandaIndex0181==CJDGKiSeKsz then 
+        if is_friend(pandaIndex0181) then 
             continue 
         end 
         local OXqYgBNVb=pandaIndex0181["Character"]
@@ -11705,7 +11723,9 @@ function()
 
     pandaResult0496["Visible"]=pandaTable0082["ShowSilentFOV"] 
     for pandaIndex0182,pandaIndex0183 in ipairs(pandaResult0491:GetPlayers())do 
-        if pandaIndex0183==CJDGKiSeKsz then 
+        if is_friend(pandaIndex0183) then 
+            hide_arrow(pandaIndex0183)
+            if pandaTable0079[pandaIndex0183] then pandaHelper0108(pandaTable0079[pandaIndex0183]) end
             continue 
         end 
         local pandaValue0532=pandaIndex0183["Character"]
@@ -11713,6 +11733,7 @@ function()
         local FDVhApch=pandaValue0532 and pandaValue0532:FindFirstChild("HumanoidRootPart")
         local pandaValue0534=pandaValue0532 and pandaValue0532:FindFirstChild("Head")
         if not pandaValue0533 or pandaValue0533["Health"]<=0 or not FDVhApch or not pandaValue0534 then 
+            hide_arrow(pandaIndex0183)
             if pandaTable0079[pandaIndex0183]then 
                 pandaHelper0108(pandaTable0079[pandaIndex0183])
             end 
@@ -11722,8 +11743,46 @@ function()
         local pandaValue0535=pandaTable0079[pandaIndex0183]
         local pandaValue0536=(FDVhApch["Position"]-pandaValue0502["CFrame"]["Position"])["Magnitude"]
         if pandaValue0536>pandaTable0082["MaxDistance"]then 
+            hide_arrow(pandaIndex0183)
             pandaHelper0108(pandaValue0535)
             continue 
+        end
+        if pandaTable0082["ShowArrows"] then
+            local projected, onscreen=pandaValue0502:WorldToViewportPoint(FDVhApch.Position)
+            if onscreen then
+                hide_arrow(pandaIndex0183)
+            else
+                local item=arrow_drawings[pandaIndex0183]
+                if not item then
+                    item={triangle=Drawing.new("Triangle"),label=Drawing.new("Text")}
+                    item.triangle.Filled=true
+                    item.triangle.Transparency=1
+                    item.label.Center=true
+                    item.label.Outline=true
+                    item.label.Size=15
+                    arrow_drawings[pandaIndex0183]=item
+                end
+                local viewport=pandaValue0502.ViewportSize
+                local center=Vector2.new(viewport.X/2,viewport.Y/2)
+                local direction=Vector2.new(projected.X-center.X,projected.Y-center.Y)
+                if projected.Z<0 then direction=-direction end
+                if direction.Magnitude<1 then direction=Vector2.new(0,-1) end
+                direction=direction.Unit
+                local side=Vector2.new(-direction.Y,direction.X)
+                local radius=math.min(viewport.X,viewport.Y)*0.36
+                local tip=center+direction*radius
+                item.triangle.PointA=tip
+                item.triangle.PointB=tip-direction*19+side*9
+                item.triangle.PointC=tip-direction*19-side*9
+                item.triangle.Color=pandaTable0082["ArrowColor"]
+                item.triangle.Visible=true
+                item.label.Text=string.format("%dm",math.floor(pandaValue0536))
+                item.label.Position=tip-direction*37
+                item.label.Color=Color3.fromRGB(245,255,255)
+                item.label.Visible=true
+            end
+        else
+            hide_arrow(pandaIndex0183)
         end 
         local pandaResult0513,pandaValue0537=pandaValue0502:WorldToViewportPoint(pandaValue0534["Position"]+Vector3["new"](0,0.5,0))
         local pandaResult0514=pandaValue0502:WorldToViewportPoint(FDVhApch["Position"]-Vector3["new"](0,3+5488-5488,0))
@@ -12163,6 +12222,8 @@ function()
     end))
 end)
 local function pandaHelper0117(pandaParam0396)
+    clear_arrow(pandaParam0396)
+    friend_cache[pandaParam0396.UserId]=nil
     if pandaTable0079[pandaParam0396]then 
         pandaHelper0110(pandaParam0396)
     end 
@@ -12186,7 +12247,7 @@ function(wJIyPuOkrco)
         pandaHelper0118(wJIyPuOkrco)
     end)
 end)
-local pandaResult0528=pandaTable0007["CreateWindow"]({["Title"]="ENCORE",["Logo"]=124562150315558,["Description"]="v1.4",["Collapsed"]=false,["NotificationPosition"]="TopRight",["ConfigFolder"]="ENCORE_CFG",["Watermark"]=true,["Keybinds"]=true,["WindowSize"]=Vector2["new"](900+38101-38101,800+12751-12751),["OpenKeybind"]=Enum["KeyCode"]["RightShift"],["Theme"]={["Accent"]=Color3.fromRGB(0,224,190),["Background"]=Color3.fromRGB(9,16,24),["Sidebar"]=Color3.fromRGB(12,24,32),["Card"]=Color3.fromRGB(20,35,43),["Element"]=Color3["fromRGB"](24+2492-2492,23+30563-30563,35+19559-19559),["Input"]=Color3["fromRGB"](16+36919-36919,15+16365-16365,23+11554-11554),["Outlines"]=Color3["fromRGB"](50+28406-28406,48+11832-11832,68+51731-51731),["Text"]=Color3["fromRGB"](245+64040-64040,245+38404-38404,250+47077-47077),["TextMuted"]=Color3["fromRGB"](145+14263-14263,142+2628-2628,165+32329-32329),["BackgroundTrans"]=0,["BgImageTrans"]=1,["CardTrans"]=0,["ElementTrans"]=0,["InputTrans"]=0,["HUDTransparency"]=0.45,["BackgroundImage"]="",["TextFont"]="Gotham",["SubtextFont"]="Gotham",["MainOutlineEnabled"]=false,["InternalOutlines"]="Off",["ElementStyle"]=1,["CloseAnimation"]=4+10279-10279,["TopbarAlign"]="Right",["ShowSearchBar"]=true,["ShowProfile"]=true,["DropShadows"]=true,["CornerRadius"]=20+64714-64714,["ElementsCornerRadius"]=20+64831-64831,["HUDCornerRadius"]=10+57942-57942,["SidebarPosition"]="Left",["DetachedSidebar"]=false,["TogglePosition"]="Right"}})
+local pandaResult0528=pandaTable0007["CreateWindow"]({["Title"]="ENCORE",["Logo"]=124562150315558,["Description"]="Rob Rush • ESP / Movement / Combat",["Collapsed"]=false,["NotificationPosition"]="TopRight",["ConfigFolder"]="ENCORE_CFG",["Watermark"]=true,["Keybinds"]=true,["WindowSize"]=Vector2["new"](900+38101-38101,800+12751-12751),["OpenKeybind"]=Enum["KeyCode"]["RightShift"],["Theme"]={["Accent"]=Color3.fromRGB(0,224,190),["Background"]=Color3.fromRGB(9,16,24),["Sidebar"]=Color3.fromRGB(12,24,32),["Card"]=Color3.fromRGB(20,35,43),["Element"]=Color3.fromRGB(21,40,47),["Input"]=Color3.fromRGB(12,28,35),["Outlines"]=Color3.fromRGB(45,92,96),["Text"]=Color3["fromRGB"](245+64040-64040,245+38404-38404,250+47077-47077),["TextMuted"]=Color3["fromRGB"](145+14263-14263,142+2628-2628,165+32329-32329),["BackgroundTrans"]=0,["BgImageTrans"]=1,["CardTrans"]=0,["ElementTrans"]=0,["InputTrans"]=0,["HUDTransparency"]=0.45,["BackgroundImage"]="",["TextFont"]="Gotham",["SubtextFont"]="Gotham",["MainOutlineEnabled"]=false,["InternalOutlines"]="Off",["ElementStyle"]=1,["CloseAnimation"]=4+10279-10279,["TopbarAlign"]="Right",["ShowSearchBar"]=true,["ShowProfile"]=true,["DropShadows"]=true,["CornerRadius"]=20+64714-64714,["ElementsCornerRadius"]=20+64831-64831,["HUDCornerRadius"]=10+57942-57942,["SidebarPosition"]="Left",["DetachedSidebar"]=false,["TogglePosition"]="Right"}})
 local pandaResult0529=pandaResult0528:CreateTab({["Name"]="Visuals",["Icon"]="111640610493585"})
 local pandaResult0530=pandaResult0529:CreateBlock({["Name"]="ESP",["Side"]="Left",["Icon"]="118685771787843"})
 pandaResult0530:CreateSlider({["Name"]="Max ESP Distance",["Min"]=100+16923-16923,["Max"]=1000+16333-16333,["Step"]=50+49006-49006,["Default"]=pandaTable0082["MaxDistance"],["Callback"]=
@@ -12195,6 +12256,10 @@ function(sFpFfycQ)
 end})
 
 pandaResult0530:CreateSection("Visual Settings")
+pandaResult0530:CreateToggle({["Name"]="Offscreen Arrows + Distance",["Default"]=false,["Colorpicker"]=true,["Color"]=pandaTable0082["ArrowColor"],["Callback"]=function(enabled,color)
+    pandaTable0082["ShowArrows"]=enabled
+    if color then pandaTable0082["ArrowColor"]=color end
+end})
 
 pandaResult0530:CreateToggle({["Name"]="Skeleton ESP",["Default"]=false,["Colorpicker"]=true,["Color"]=pandaTable0082["SkeletonColor"],["Callback"]=
 function(uwXRuEbQhbh,pandaParam0398)
@@ -12456,6 +12521,8 @@ function()
     pandaTable0082["ShowWeapons"]=false
 
     pandaTable0082["ShowCars"]=false
+    pandaTable0082["ShowArrows"]=false
+    for player in pairs(arrow_drawings) do clear_arrow(player) end
 
     pandaValue0503=nil
 
