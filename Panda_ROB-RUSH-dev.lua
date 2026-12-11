@@ -11253,6 +11253,21 @@ local function is_friend(player)
     if ok then friend_cache[player.UserId]=result; return result end
     return true -- hide unknown players until friendship status can be checked
 end
+local function is_police_team(team)
+    if not team then return false end
+    local name=team.Name:lower()
+    return name:find("police",1,true)~=nil or name:find("cop",1,true)~=nil or name:find("officer",1,true)~=nil
+end
+local function is_protected_target(player)
+    if is_friend(player) then return true end
+    local own_team=CJDGKiSeKsz.Team
+    if is_police_team(own_team) then
+        local their_team=player.Team
+        if not their_team then return true end
+        return their_team==own_team or is_police_team(their_team)
+    end
+    return false
+end
 local arrow_drawings={}
 local function hide_arrow(player)
     local item=arrow_drawings[player]
@@ -11615,7 +11630,7 @@ local function xFrkvUbdskNS()
     local nmvSfBTEoYz=pandaTable0082["SilentAimFOV"]
     local pandaResult0506=Vector2["new"](pandaValue0502["ViewportSize"]["X"]/(2+9927-9927),pandaValue0502["ViewportSize"]["Y"]/(2+20569-20569))
     for pandaIndex0179,BYLkOoieFU in ipairs(pandaResult0491:GetPlayers())do 
-        if is_friend(BYLkOoieFU) then 
+        if is_protected_target(BYLkOoieFU) then 
             continue 
         end 
         local wZOIgvdlpzO=BYLkOoieFU["Character"]
@@ -11664,7 +11679,7 @@ local function pandaHelper0115()
     local pandaValue0525,pandaValue0526=nil,pandaTable0082["SilentAimHookFOV"]
     local pandaValue0527,pandaValue0528=pandaValue0502["ViewportSize"]["X"]/(2+63754-63754),pandaValue0502["ViewportSize"]["Y"]/(2+24865-24865)
     for pandaIndex0180,pandaIndex0181 in ipairs(pandaResult0491:GetPlayers())do 
-        if is_friend(pandaIndex0181) then 
+        if is_protected_target(pandaIndex0181) then 
             continue 
         end 
         local OXqYgBNVb=pandaIndex0181["Character"]
@@ -12244,7 +12259,7 @@ function()
                     local ok, selected=pcall(pandaHelper0115)
                     if ok then target=selected end
                 end
-                if target and target.Parent and target:IsA("BasePart") and not is_friend(pandaResult0491:GetPlayerFromCharacter(target.Parent)) then
+                if target and target.Parent and target:IsA("BasePart") and not is_protected_target(pandaResult0491:GetPlayerFromCharacter(target.Parent)) then
                     qJHDoIRJ=target
                     pandaValue0524=target.Position
                 else
