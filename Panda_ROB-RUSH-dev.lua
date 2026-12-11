@@ -1430,7 +1430,7 @@ local function GvpvcrpNmCsTLx(pandaParam0082,pandaParam0083,pandaParam0084)
 
     pandaResult0068["TextSize"]=pandaTouchEnabled and 11+5950-5950 or 14+17903-17903
 
-    pandaResult0068["Text"]="Panda"
+    pandaResult0068["Text"]="ENCORE"
 
     pandaResult0068["LayoutOrder"]=0
 
@@ -12186,7 +12186,7 @@ function(wJIyPuOkrco)
         pandaHelper0118(wJIyPuOkrco)
     end)
 end)
-local pandaResult0528=pandaTable0007["CreateWindow"]({["Title"]="Panda",["Logo"]=124562150315558,["Description"]="v1.4",["Collapsed"]=false,["NotificationPosition"]="TopRight",["ConfigFolder"]="PANDA_CFG",["Watermark"]=true,["Keybinds"]=true,["WindowSize"]=Vector2["new"](900+38101-38101,800+12751-12751),["OpenKeybind"]=Enum["KeyCode"]["RightShift"],["Theme"]={["Accent"]=Color3["fromRGB"](110+21289-21289,100+30769-30769,255+37047-37047),["Background"]=Color3["fromRGB"](24+55177-55177,23+64835-64835,35+52531-52531),["Sidebar"]=Color3["fromRGB"](20+64499-64499,19+51525-51525,30+26887-26887),["Card"]=Color3["fromRGB"](34+35613-35613,32+10181-10181,48+27595-27595),["Element"]=Color3["fromRGB"](24+2492-2492,23+30563-30563,35+19559-19559),["Input"]=Color3["fromRGB"](16+36919-36919,15+16365-16365,23+11554-11554),["Outlines"]=Color3["fromRGB"](50+28406-28406,48+11832-11832,68+51731-51731),["Text"]=Color3["fromRGB"](245+64040-64040,245+38404-38404,250+47077-47077),["TextMuted"]=Color3["fromRGB"](145+14263-14263,142+2628-2628,165+32329-32329),["BackgroundTrans"]=0,["BgImageTrans"]=1,["CardTrans"]=0,["ElementTrans"]=0,["InputTrans"]=0,["HUDTransparency"]=0.45,["BackgroundImage"]="",["TextFont"]="Gotham",["SubtextFont"]="Gotham",["MainOutlineEnabled"]=false,["InternalOutlines"]="Off",["ElementStyle"]=1,["CloseAnimation"]=4+10279-10279,["TopbarAlign"]="Right",["ShowSearchBar"]=true,["ShowProfile"]=true,["DropShadows"]=true,["CornerRadius"]=20+64714-64714,["ElementsCornerRadius"]=20+64831-64831,["HUDCornerRadius"]=10+57942-57942,["SidebarPosition"]="Left",["DetachedSidebar"]=false,["TogglePosition"]="Right"}})
+local pandaResult0528=pandaTable0007["CreateWindow"]({["Title"]="ENCORE",["Logo"]=124562150315558,["Description"]="v1.4",["Collapsed"]=false,["NotificationPosition"]="TopRight",["ConfigFolder"]="ENCORE_CFG",["Watermark"]=true,["Keybinds"]=true,["WindowSize"]=Vector2["new"](900+38101-38101,800+12751-12751),["OpenKeybind"]=Enum["KeyCode"]["RightShift"],["Theme"]={["Accent"]=Color3.fromRGB(0,224,190),["Background"]=Color3.fromRGB(9,16,24),["Sidebar"]=Color3.fromRGB(12,24,32),["Card"]=Color3.fromRGB(20,35,43),["Element"]=Color3["fromRGB"](24+2492-2492,23+30563-30563,35+19559-19559),["Input"]=Color3["fromRGB"](16+36919-36919,15+16365-16365,23+11554-11554),["Outlines"]=Color3["fromRGB"](50+28406-28406,48+11832-11832,68+51731-51731),["Text"]=Color3["fromRGB"](245+64040-64040,245+38404-38404,250+47077-47077),["TextMuted"]=Color3["fromRGB"](145+14263-14263,142+2628-2628,165+32329-32329),["BackgroundTrans"]=0,["BgImageTrans"]=1,["CardTrans"]=0,["ElementTrans"]=0,["InputTrans"]=0,["HUDTransparency"]=0.45,["BackgroundImage"]="",["TextFont"]="Gotham",["SubtextFont"]="Gotham",["MainOutlineEnabled"]=false,["InternalOutlines"]="Off",["ElementStyle"]=1,["CloseAnimation"]=4+10279-10279,["TopbarAlign"]="Right",["ShowSearchBar"]=true,["ShowProfile"]=true,["DropShadows"]=true,["CornerRadius"]=20+64714-64714,["ElementsCornerRadius"]=20+64831-64831,["HUDCornerRadius"]=10+57942-57942,["SidebarPosition"]="Left",["DetachedSidebar"]=false,["TogglePosition"]="Right"}})
 local pandaResult0529=pandaResult0528:CreateTab({["Name"]="Visuals",["Icon"]="111640610493585"})
 local pandaResult0530=pandaResult0529:CreateBlock({["Name"]="ESP",["Side"]="Left",["Icon"]="118685771787843"})
 pandaResult0530:CreateSlider({["Name"]="Max ESP Distance",["Min"]=100+16923-16923,["Max"]=1000+16333-16333,["Step"]=50+49006-49006,["Default"]=pandaTable0082["MaxDistance"],["Callback"]=
@@ -12277,6 +12277,8 @@ pandaResult0532:CreateSlider({["Name"]="Extra Shots",["Min"]=1,["Max"]=4,["Step"
     pandaTable0082["FireRateExtraShots"]=math.floor(value)
 end})
 
+local fly_speed=45
+local fly_jump_until=0
 local noclip_enabled=false
 local noclip_original={}
 local function restore_noclip()
@@ -12291,6 +12293,19 @@ local function set_noclip(enabled)
     noclip_enabled=enabled and true or false
     if not noclip_enabled then restore_noclip() end
 end
+local fly_jump=pandaInputService.JumpRequest:Connect(function()
+    if noclip_enabled then fly_jump_until=os.clock()+0.3 end
+end)
+local fly_step=pandaRunService.Heartbeat:Connect(function()
+    if not noclip_enabled or pandaTable0082["Unloaded"] then return end
+    local character=pandaLocalPlayer.Character
+    local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+    local root=character and character:FindFirstChild("HumanoidRootPart")
+    if not humanoid or not root or humanoid.Health<=0 or humanoid.SeatPart then return end
+    local move=humanoid.MoveDirection
+    local rise=os.clock()<fly_jump_until and fly_speed or 0
+    root.AssemblyLinearVelocity=Vector3.new(move.X*fly_speed,rise,move.Z*fly_speed)
+end)
 local noclip_step=pandaRunService.Stepped:Connect(function()
     if not noclip_enabled or pandaTable0082["Unloaded"] then return end
     local character=pandaLocalPlayer.Character
@@ -12319,7 +12334,10 @@ local noclip_key=pandaInputService.InputBegan:Connect(function(input, processed)
     if not processed and input.KeyCode==Enum.KeyCode.N then set_noclip(not noclip_enabled) end
 end)
 pandaResult0532:CreateSection("Movement")
-pandaResult0532:CreateToggle({["Name"]="Noclip (N on PC)",["Default"]=false,["Callback"]=set_noclip})
+pandaResult0532:CreateToggle({["Name"]="Noclip + Jump Fly (N on PC)",["Default"]=false,["Callback"]=set_noclip})
+pandaResult0532:CreateSlider({["Name"]="Fly Speed",["Min"]=15,["Max"]=150,["Step"]=5,["Default"]=45,["Callback"]=function(value)
+    fly_speed=value
+end})
 pandaResult0532:CreateSection("Smooth Aimbot (Camera)")
 
 pandaResult0532:CreateToggle({["Name"]="Smooth Aimbot",["Default"]=false,["Callback"]=
@@ -12402,7 +12420,7 @@ wJkzoFaEfF:CreateSection("About")
 
 wJkzoFaEfF:CreateLabel((((("Script developed by Nul".."l\n\nDeveloper's ").."Telegram channel: ").."NullDeveloperX\n\n").."Follow the scrip").."t's updates there.")
 
-pandaResult0528:Notify({["Title"]="Panda",["Description"]="Panda UI loaded successfully.",["Duration"]=5+6155-6155,["Icon"]=124562150315558}) 
+pandaResult0528:Notify({["Title"]="ENCORE",["Description"]="ENCORE loaded.",["Duration"]=5+6155-6155,["Icon"]=124562150315558}) 
 local pandaResult0534=pandaResult0528["SettingsTab"]:CreateBlock({["Name"]="Script",["Side"]="Left"})
 pandaResult0534:CreateSection("Script Control")
 pandaResult0534:CreateButton({["Name"]="Unload Script",["Callback"]=
@@ -12411,6 +12429,8 @@ function()
     set_noclip(false)
     pandaTable0082["FireRateEnabled"]=false
     noclip_step:Disconnect()
+    fly_step:Disconnect()
+    fly_jump:Disconnect()
     noclip_key:Disconnect()
 
     pandaTable0082["SilentAimEnabled"]=false
